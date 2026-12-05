@@ -45,7 +45,9 @@ def make_bond(rng: random.Random, index: int) -> dict:
     daycount = rng.choice(DAYCOUNTS)
 
     span = (maturity - issue).days
-    offset = rng.randint(1, span)
+    # Keep settlement clear of redemption: the final payment date may be rolled
+    # back by the business-day convention, so settle at least two weeks early.
+    offset = rng.randint(1, max(1, span - 14))
     settlement = issue + dt.timedelta(days=offset)
 
     # A small fraction of schedules carry an explicit holiday list.
