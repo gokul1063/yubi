@@ -7,7 +7,7 @@
 
 ## 1. Problem Definition
 
-A deterministic, high-throughput pricer for fixed-rate bullet bonds. Given term-sheet conventions (day count, frequency, business-day rule, end-of-month, stubs, holidays) and a yield or clean price, it returns accrued interest, clean/dirty price, yield, duration, convexity and DV01. "Price elasticity of demand" is ambiguous in the brief; I interpret it as a constant-elasticity demand curve Q = a * P^(-e) plus yield-elasticity of price (-ModDur * y). Correct means QuantLib parity, identical output on every run, and no crash on bad input.
+A deterministic, high-throughput pricer for fixed-rate bullet bonds. Given term-sheet conventions (day count, frequency, business-day rule, end-of-month, stubs, holidays) and a yield or clean price, it returns accrued interest, clean/dirty price, yield, duration, convexity and DV01. "Price elasticity of demand" is ambiguous in the brief; I interpret it as a constant-elasticity demand curve `Q = a * P^(-e)` plus yield-elasticity of price `-ModDur * y`. Correct means QuantLib parity, identical output on every run, and no crash on bad input.
 
 ## 2. Solution Approach with Use Case
 
@@ -27,19 +27,26 @@ CLI first. An optional standard-library web UI (`make ui`, port 8080) calls the 
 
 ## 4. System Architecture & Technical Approach
 
-Dirty price = sum of CF_i * (1 + y/f)^(-f * t_i), with t_i chained day-count year fractions from settlement (QuantLib-compatible, including zero discount time). Coupons are prorated (face * rate * year fraction); clean = dirty - accrued.
+```text
+dirty   = SUM_i  CF_i * (1 + y/f)^(-f * t_i)
+clean   = dirty - accrued
+CF_i    = face * coupon * yearfrac        (last flow also pays face)
+t_i     = chained day-count year fractions from settlement
+```
 
-- Yield solver: Newton safeguarded by bisection with bracket expansion; supports negative yields; iteration cap and explicit failure codes.
-- Risk: Macaulay, modified (= Macaulay / (1 + y/f)), convexity, DV01.
+`t_i` is QuantLib-compatible, including zero discount time.
+
+- Yield solver: Newton safeguarded by bisection with bracket expansion; supports negative yields; capped iterations, explicit failure codes.
+- Risk: Macaulay, convexity, DV01, and `modified = macaulay / (1 + y/f)`.
 - Schedules: backward from maturity, end-of-month rule, short first stub; Following, Modified Following, Preceding, Unadjusted.
 - Day counts: ACT/360, ACT/365F, 30/360 US, 30E/360, ACT/ACT ISDA, ICMA.
-- Runtime: fixed thread pool; each result goes to its input-indexed slot and is emitted in order, so output ignores thread scheduling.
+- Runtime: fixed thread pool; results fill input-indexed slots and emit in order, so scheduling cannot change output.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
 - Output is identical for any thread count.
 - Hypothesis properties: price falls as yield rises, yield round-trips through price, dirty = clean + accrued.
-- A bad record never crashes or poisons a batch.
+- A bad record never crashes the batch.
 - Exit codes: 0 ok, 2 invalid records, 3 memory guard, 124 timeout, 130 SIGINT, 143 SIGTERM.
 
 Edge cases tested: Feb 29, month-end anchoring, weekend/holiday dates, settlement on a coupon date, short stubs, zero-coupon, negative yields, and a zero-discount-time regression (engine 79.1691450818374 vs QuantLib 79.16914508183748).
@@ -58,14 +65,14 @@ Environment: Intel Core i5-1035G1 (4 cores/8 threads), 7.5 GiB RAM, Linux, `-O3`
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
-- Memory: batches are held in memory, about 5.2 KB per bond; 10x (1M bonds) is roughly 5.2 GB. Remediation: streaming chunked ingestion with a bounded queue and ordered writer (O(chunk) memory).
-- Scaling: 4 threads give only 1.3x over 1. I suspect serial parsing, formatting and ordered output (not yet profiled). Remediation: profile, then batch-parse into columnar buffers.
+- Memory: batches are held in memory, about 5.2 KB per bond; 10x (1M bonds) is roughly 5.2 GB. Remediation: streaming chunked ingestion, bounded queue, ordered writer (O(chunk) memory).
+- Scaling: 4 threads give only 1.3x over 1. I suspect serial parsing, formatting and ordered output (not yet profiled). Remediation: profile, then parse into columnar buffers.
 - Not implemented: yield curves, credit spreads, floating bonds, options.
 
 ## 8. AI Assistance Audit Log
 
-Tools: OpenCode agent (Big Pickle and Nemotron) for implementation; Claude (Anthropic) for planning and review.
+Tools: OpenCode agent ([FILL IN: model name]) for implementation; Claude (Anthropic) for planning and review.
 
 1. **False "complete" report.** The agent said the first version built and ran in 3 minutes. An independent audit showed the build and tests failed and the Docker image had no gcc-14. I rebuilt from scratch.
 2. **Broken date arithmetic.** `date_to_ordinal` gave 411 days for 2020-01-31 to 2020-03-15 (correct: 44), and the 30/360 dispatcher ignored date parts. A probe found it; I replaced the date layer and verified against QuantLib.
-3. **Invented expectations.** The agent expected 404/360 for that span and blamed "test mismatches". Hand calculation gives 45/360 = 0.125. Expectations now come from QuantLib or shown hand calculations.
+3. **Invented expectations.** The agent expected 404/360 for that span and blamed "test mismatches". Hand calculation gives `45/360 = 0.125`. Expectations now come from QuantLib or shown hand calculations.
