@@ -3,7 +3,8 @@
 **Candidate Name:** Gokul R
 **Institution & Roll Identifier:** Vellore Institute of Technology, Chennai | 23BPS1063
 **GitHub Repository Link:** https://github.com/gokul1063/yubi
-**Target Commit Hash:** 8bfee39
+**Target Commit Hash:** da542c3dabef6edc5a80b4225c825ac116535931
+**Target Commit Short Hash:** da542c3
 
 ## 1. Problem Definition
 
@@ -71,7 +72,7 @@ Environment: Intel Core i5-1035G1 (4 cores/8 threads), 7.5 GiB RAM, Linux, `-O3`
 
 ## 8. AI Assistance Audit Log
 
-Tools: OpenCode agent ([FILL IN: model name]) for implementation; Claude (Anthropic) for planning and review.
+Tools: OpenCode agent (Big Pickel, Nemotron 3.5) for implementation; Claude (Anthropic) for planning and review.
 
 1. **False "complete" report.** The agent said the first version built and ran in 3 minutes. An independent audit showed the build and tests failed and the Docker image had no gcc-14. I rebuilt from scratch.
 2. **Broken date arithmetic.** `date_to_ordinal` gave 411 days for 2020-01-31 to 2020-03-15 (correct: 44), and the 30/360 dispatcher ignored date parts. A probe found it; I replaced the date layer and verified against QuantLib.
