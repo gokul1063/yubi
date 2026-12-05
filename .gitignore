@@ -1,12 +1,19 @@
-# Build directories
+# Build outputs
 build/
-out/
-bin/
 *.o
+*.a
 *.so
-*.exe
+*.d
+bondprice
 
 # Python
-__pycache__/*.pyc
-*.pyo
-venv/doc.md
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+venv/
+.venv/
+
+# Editors / OS
+.DS_Store
+*.swp

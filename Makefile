@@ -3,7 +3,7 @@ CXX = g++
 CXXFLAGS = -std=c++17 -O3 -pthread -fno-fast-math -ffp-contract=off -Wall -Wextra
 LDFLAGS = -static-libstdc++ -static-libgcc
 
-SRC = src/*.cpp src/cli/*.cpp
+SRC = src/core/*.cpp src/cli/*.cpp
 BIN = bondprice
 
 build:
