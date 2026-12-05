@@ -1,6 +1,6 @@
 # High-Precision Bond Pricing Engine
 
-**Target Commit Hash:** `TBD_AFTER_FREEZE`
+**Target Commit Hash:** `8bfee39`
 
 ## Summary
 
