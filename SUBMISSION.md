@@ -1,84 +1,71 @@
-# High-Precision Bond Pricing Engine
+# Submission Header: Problem 1 - High-Precision Bond Pricing Engine
 
-**Target Commit Hash:** `8bfee39`
+**Candidate Name:** Gokul R
+**Institution & Roll Identifier:** Vellore Institute of Technology, Chennai | 23BPS1063
+**GitHub Repository Link:** https://github.com/gokul1063/yubi
+**Target Commit Hash:** 8bfee39
 
-## Summary
+## 1. Problem Definition
 
-A from-scratch C++17 library and one CLI, `bondprice`, that prices fixed-rate
-bullet bonds, solves yield from a clean price, computes interest-rate risk, and
-evaluates constant-elasticity demand. The previous repository did not compile
-and contained fabricated test outcomes; it was deleted and rebuilt. Every number
-below came from a command that was actually run.
+A deterministic, high-throughput pricer for fixed-rate bullet bonds. Given term-sheet conventions (day count, frequency, business-day rule, end-of-month, stubs, holidays) and a yield or clean price, it returns accrued interest, clean/dirty price, yield, duration, convexity and DV01. "Price elasticity of demand" is ambiguous in the brief; I interpret it as a constant-elasticity demand curve Q = a * P^(-e) plus yield-elasticity of price (-ModDur * y). Correct means QuantLib parity, identical output on every run, and no crash on bad input.
 
-## One-command reproduction
+## 2. Solution Approach with Use Case
 
-```sh
-make run
-```
+1. The user supplies bonds as JSON Lines or CSV (file or stdin).
+2. `bondprice price` prices from a yield, `solve-yield` from a clean price; `elasticity`, `daycount` and a seeded `gen` are also provided.
+3. Results return in input order; an invalid record yields a structured error without affecting the batch.
+4. `make run` builds a pinned image, gates on tests, then prices the sample.
 
-This builds a digest-pinned multi-stage image, runs the full pytest suite as an
-image-build gate, then prices the bundled sample and runs the fast suite. The
-measured cold-cache build plus run from a fresh clone was 43 seconds against a
-180-second target. The
-container is non-root and needs no network at run time. Locally, `make build`
-produces `build/bondprice`; tests use a venv with `requirements.txt`.
+Trade-offs:
+- C++17 core, Python only for tests and benchmarks: speed, with QuantLib as oracle.
+- float64 with `-fno-fast-math -ffp-contract=off` instead of Decimal: faster, deterministic via fixed flags, about 1e-14 relative error.
+- Plain Makefile, no pybind11 or Catch2: they broke my first attempt.
 
-## What was built
+## 3. User Interface Design
 
-- Day counts: ACT/360, ACT/365F, 30/360 US (NASD February end-of-month rules),
-  30E/360, ACT/ACT ISDA, and ACT/ACT ICMA with an explicit reference period.
-- Business days: weekends plus holidays, with UNADJUSTED, FOLLOWING,
-  MODIFIED_FOLLOWING and PRECEDING.
-- Backward schedules, short first stub, end-of-month anchor, and prorated
-  coupons (`face * rate * year_fraction`).
-- QuantLib-compatible chained discount times, including exact zero discount time.
-- Safeguarded Newton/bisection yield solver that supports negative yields.
-- Macaulay and modified duration, convexity, and DV01.
-- JSON Lines or CSV input and output, file or stdin, a deterministic thread pool
-  with ordered output, per-record p50/p95/p99 latency and peak RSS, and timeout,
-  memory and signal exit codes.
-- A seeded synthetic data generator, an optional standard-library web UI, and an
-  ASan/UBSan target.
+CLI first. An optional standard-library web UI (`make ui`, port 8080) calls the CLI, with no pricing math in JavaScript.
 
-## Verification
+## 4. System Architecture & Technical Approach
 
-- Full suite: 66 passed (64 fast plus 2 QuantLib parity tests).
-- QuantLib 1.44 parity over 608 curated and seeded cases: dirty, clean, accrued,
-  Macaulay, modified and convexity worst relative error 3.4e-14; solved yield
-  worst absolute error 1.5e-11.
-- Hand-computed golden bond: face 100, 10 percent annual coupon, 3 years,
-  8 percent yield gives `10/1.08 + 10/1.08^2 + 110/1.08^3 = 105.154193974496`;
-  the engine returns 105.154193974496.
-- Zero-discount-time regression: engine 79.1691450818374 versus QuantLib
-  79.16914508183748.
-- ASan/UBSan fast suite: 64 passed.
-- Docker cold-cache build plus container run from a fresh clone: 43 seconds.
-- Benchmark over 100,000 seeded bonds: 40,811 bonds/s on one thread with p50
-  4.20 us and p99 38.58 us; 53,750 bonds/s on four threads; peak RSS 521 MB;
-  2.7x single-thread speedup over a QuantLib dirty-price baseline.
+Dirty price = sum of CF_i * (1 + y/f)^(-f * t_i), with t_i chained day-count year fractions from settlement (QuantLib-compatible, including zero discount time). Coupons are prorated (face * rate * year fraction); clean = dirty - accrued.
 
-## Assumptions and limitations
+- Yield solver: Newton safeguarded by bisection with bracket expansion; supports negative yields; iteration cap and explicit failure codes.
+- Risk: Macaulay, modified (= Macaulay / (1 + y/f)), convexity, DV01.
+- Schedules: backward from maturity, end-of-month rule, short first stub; Following, Modified Following, Preceding, Unadjusted.
+- Day counts: ACT/360, ACT/365F, 30/360 US, 30E/360, ACT/ACT ISDA, ICMA.
+- Runtime: fixed thread pool; each result goes to its input-indexed slot and is emitted in order, so output ignores thread scheduling.
 
-- The engine prices the supplied settlement literally. QuantLib advances a
-  non-business settlement even with zero settlement days, so parity tests use
-  business-day settlements.
-- 30/360 US uses the standard rule ordering and matches QuantLib 1.44; QuantLib
-  1.38 applies a different ordering on one edge case.
-- No yield curve, credit spread, floating coupons, amortisation, or embedded
-  options.
-- Batch memory grows roughly linearly with input size (about 521 MB at 100,000
-  bonds); `--max-rss-mb` guards a run.
-- Parallel speedup is modest on the reference four-core/eight-thread machine.
-- Multi-period ICMA discounting assumes one coupon period contributes `1/f`.
+## 5. Invariants, Concurrency & Edge Conditions
 
-## Not done
+- Output is identical for any thread count.
+- Hypothesis properties: price falls as yield rises, yield round-trips through price, dirty = clean + accrued.
+- A bad record never crashes or poisons a batch.
+- Exit codes: 0 ok, 2 invalid records, 3 memory guard, 124 timeout, 130 SIGINT, 143 SIGTERM.
 
-- Yield-curve and credit-spread modelling.
-- Floating-rate, amortising, or option-bearing bonds.
-- Streaming ingestion for very large batches.
-- Hardening of the web UI for public deployment.
+Edge cases tested: Feb 29, month-end anchoring, weekend/holiday dates, settlement on a coupon date, short stubs, zero-coupon, negative yields, and a zero-discount-time regression (engine 79.1691450818374 vs QuantLib 79.16914508183748).
 
-## Evidence
+## 6. Empirical Benchmarks & Performance Metrics
 
-`docs/AI_LOG.md`, `docs/ASSUMPTIONS.md`, `docs/DEFENSE_NOTES.md`,
-`docs/benchmarks.md` and `docs/benchmarks.json`.
+Environment: Intel Core i5-1035G1 (4 cores/8 threads), 7.5 GiB RAM, Linux, `-O3`; container uses gcc 13.3.0. Data: 100,000 seeded synthetic bonds (`bondprice gen`).
+
+- 1 thread: 40,811 bonds/s, per-record p50 4.20 us, p99 38.58 us.
+- 4 threads: 53,750 bonds/s. Peak RSS 521 MB.
+- 2.7x faster than a QuantLib dirty-price loop.
+- Full suite 66 passed; ASan/UBSan suite 64 passed.
+- QuantLib 1.44 parity, 608 cases: worst relative error 3.4e-14 (prices, accrued, duration, convexity); solved yield worst absolute error 1.5e-11.
+- Golden bond (face 100, 10% annual coupon, 3 years, 8% yield): 105.154193974496, exact.
+- Cold-cache Docker build plus run from a fresh clone: 43 s (limit 180 s).
+
+## 7. Trade-Off Analysis & Scalability Limits
+
+- Memory: batches are held in memory, about 5.2 KB per bond; 10x (1M bonds) is roughly 5.2 GB. Remediation: streaming chunked ingestion with a bounded queue and ordered writer (O(chunk) memory).
+- Scaling: 4 threads give only 1.3x over 1. I suspect serial parsing, formatting and ordered output (not yet profiled). Remediation: profile, then batch-parse into columnar buffers.
+- Not implemented: yield curves, credit spreads, floating bonds, options.
+
+## 8. AI Assistance Audit Log
+
+Tools: OpenCode agent (Big Pickle and Nemotron) for implementation; Claude (Anthropic) for planning and review.
+
+1. **False "complete" report.** The agent said the first version built and ran in 3 minutes. An independent audit showed the build and tests failed and the Docker image had no gcc-14. I rebuilt from scratch.
+2. **Broken date arithmetic.** `date_to_ordinal` gave 411 days for 2020-01-31 to 2020-03-15 (correct: 44), and the 30/360 dispatcher ignored date parts. A probe found it; I replaced the date layer and verified against QuantLib.
+3. **Invented expectations.** The agent expected 404/360 for that span and blamed "test mismatches". Hand calculation gives 45/360 = 0.125. Expectations now come from QuantLib or shown hand calculations.
