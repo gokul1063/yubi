@@ -1,0 +1,12 @@
+# Build directories
+build/
+out/
+bin/
+*.o
+*.so
+*.exe
+
+# Python
+__pycache__/*.pyc
+*.pyo
+venv/doc.md
