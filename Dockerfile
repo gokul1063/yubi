@@ -16,6 +16,7 @@ COPY requirements.txt ./
 RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
 COPY --from=build /src/build/bondprice /app/build/bondprice
 COPY tests ./tests
+COPY src/ui ./src/ui
 COPY data ./data
 ENV BONDPRICE_BIN=/app/build/bondprice
 RUN python -m pytest -q -p no:cacheprovider tests
@@ -29,6 +30,7 @@ WORKDIR /app
 COPY --from=test /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=build /src/build/bondprice /app/bondprice
 COPY tests ./tests
+COPY src/ui ./src/ui
 COPY data ./data
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
