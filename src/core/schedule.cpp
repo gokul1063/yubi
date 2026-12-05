@@ -47,17 +47,17 @@ Schedule generate_schedule(const Date& issue, const Date& maturity, Frequency fr
     const int months = 12 / frequency_value(frequency);
 
     // Walk backward from maturity so the final coupon lands exactly on the
-    // maturity date. Stop as soon as going one more step would pass the issue
-    // date; that leftover piece becomes the short first stub.
+    // maturity date. Every candidate is computed from maturity rather than from
+    // the previous (possibly clamped) date, which keeps the day-of-month
+    // anchored to maturity across leap and short-month boundaries.
     const bool anchor_eom = eom_flag && is_end_of_month(maturity);
     std::vector<Date> descending;
-    Date cursor = maturity;
-    while (cursor > issue) {
-        descending.push_back(cursor);
-        Date previous = add_months(cursor, -months);
-        if (anchor_eom) previous = end_of_month(previous);
-        if (previous <= issue) break;
-        cursor = previous;
+    for (int step = 0;; ++step) {
+        Date candidate = add_months(maturity, -step * months);
+        if (anchor_eom) candidate = end_of_month(candidate);
+        if (candidate <= issue) break;
+        descending.push_back(candidate);
+        if (step > 100000) throw std::invalid_argument("schedule generation did not terminate");
     }
     std::reverse(descending.begin(), descending.end());
 

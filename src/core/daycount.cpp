@@ -21,9 +21,13 @@ long long thirty360_days(const Date& start, const Date& end, bool us_style) {
         // NASD's February end-of-month rule applies before the day-31 rules.
         if (is_last_of_february(start)) d1 = 30;
         if (is_last_of_february(end) && is_last_of_february(start)) d2 = 30;
+        if (d1 == 31) d1 = 30;
+        if (d2 == 31 && d1 == 30) d2 = 30;
+    } else {
+        // 30E/360 caps both the start and the end date at 30.
+        if (d1 == 31) d1 = 30;
+        if (d2 == 31) d2 = 30;
     }
-    if (d1 == 31) d1 = 30;
-    if (d2 == 31 && d1 == 30) d2 = 30;
 
     return 360LL * (end.y - start.y) + 30LL * (end.m - start.m) + (d2 - d1);
 }
@@ -79,7 +83,11 @@ bool parse_daycount(const std::string& text, DayCount& out) {
 
 double year_fraction(DayCount dc, const Date& start, const Date& end, const RefPeriod* ref) {
     if (start == end) return 0.0;
-    if (end < start) return -year_fraction(dc, end, start, ref);
+    // 30/360 day counts are not antisymmetric when the day-31 and February rules
+    // are applied in date order, so they are always evaluated directly (also for
+    // negative intervals). The actual-day conventions are antisymmetric.
+    const bool is_thirty_360 = dc == DayCount::THIRTY_360_US || dc == DayCount::THIRTY_E_360;
+    if (end < start && !is_thirty_360) return -year_fraction(dc, end, start, ref);
 
     const int64_t actual_days = days_between(start, end);
 

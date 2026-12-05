@@ -49,6 +49,17 @@ double period_fraction(const BondSpec& spec, const CouponPeriod& p) {
     return year_fraction(spec.daycount, p.accrual_start, p.accrual_end);
 }
 
+// Year fraction between two arbitrary dates using the bond's convention. ICMA
+// needs the current coupon period as its reference period.
+double dated_fraction(const BondSpec& spec, const CouponPeriod& period, const Date& start,
+                      const Date& end) {
+    if (spec.daycount == DayCount::ACT_ACT_ICMA) {
+        const RefPeriod ref = ref_of(period, spec.frequency);
+        return year_fraction(spec.daycount, start, end, &ref);
+    }
+    return year_fraction(spec.daycount, start, end);
+}
+
 bool build(const BondSpec& spec, const Date& settlement, Built& out, std::string& error) {
     if (!(spec.face > 0.0)) {
         error = "face must be positive";
@@ -109,8 +120,28 @@ bool build(const BondSpec& spec, const Date& settlement, Built& out, std::string
         return false;
     }
 
-    for (size_t i = 0; i < out.schedule.periods.size(); ++i) {
+    // Discounting follows the coupon-period chain used by QuantLib: the first
+    // (possibly partial) period contributes couponPeriod - accruedPeriod, and
+    // every later period contributes coupon-to-coupon. This is required for
+    // non-additive conventions such as 30/360 around month ends.
+    Date last_date = settlement;
+    double cumulative_time = 0.0;
+    for (size_t i = static_cast<size_t>(out.settlement_period); i < out.schedule.periods.size(); ++i) {
         const CouponPeriod& p = out.schedule.periods[i];
+        double dt = 0.0;
+        if (last_date != p.accrual_start) {
+            dt = dated_fraction(spec, p, p.accrual_start, p.payment) -
+                 dated_fraction(spec, p, p.accrual_start, last_date);
+        } else {
+            dt = dated_fraction(spec, p, last_date, p.payment);
+        }
+        if (!std::isfinite(dt) || !(dt >= 0.0)) {
+            error = "invalid discounting time";
+            return false;
+        }
+        cumulative_time += dt;
+        last_date = p.payment;
+
         const double fraction = period_fraction(spec, p);
         double amount = spec.face * spec.coupon_rate * fraction;
         const bool redemption = (i + 1 == out.schedule.periods.size());
@@ -119,20 +150,9 @@ bool build(const BondSpec& spec, const Date& settlement, Built& out, std::string
             error = "non-finite coupon amount";
             return false;
         }
-        if (p.payment <= settlement) continue;
         if (amount == 0.0) continue;
 
-        double t = 0.0;
-        if (spec.daycount == DayCount::ACT_ACT_ICMA) {
-            const RefPeriod ref = ref_of(out.schedule.periods[out.settlement_period], spec.frequency);
-            const CouponPeriod& first = out.schedule.periods[out.settlement_period];
-            t = year_fraction(spec.daycount, settlement, first.accrual_end, &ref);
-            for (size_t k = static_cast<size_t>(out.settlement_period) + 1; k <= i; ++k) {
-                t += 1.0 / static_cast<double>(f);
-            }
-        } else {
-            t = year_fraction(spec.daycount, settlement, p.payment);
-        }
+        const double t = cumulative_time;
         if (!(t > 0.0) || !std::isfinite(t)) {
             error = "invalid discounting time";
             return false;
