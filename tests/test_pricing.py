@@ -79,6 +79,19 @@ def test_accrued_mid_period(price):
     assert out["clean"] == pytest.approx(out["dirty"] - 5.0, rel=1e-13)
 
 
+def test_zero_discount_time_at_30_360_month_end(price):
+    # Settlement one calendar day before a coupon, but 30/360 counts the accrued
+    # period and the full period as equal, so the first discount time is exactly
+    # zero. QuantLib 1.44 prices this (dirty = 79.16914508183748); the engine
+    # must not reject it.
+    out = price([bond(issue="2013-08-01", maturity="2028-08-01",
+                      settlement="2017-07-31", coupon=0.096096, frequency=2,
+                      daycount="30/360 US", bdc="FOLLOWING", yield_=0.143011)])[0]
+    assert out["ok"], out
+    assert out["accrued"] == pytest.approx(100 * 0.096096 * 0.5, rel=1e-13)
+    assert out["dirty"] == pytest.approx(79.16914508183748, rel=1e-12)
+
+
 def test_risk_identities_hold_for_varied_bonds(price):
     records = [
         bond(settlement="2020-07-15", frequency=2),

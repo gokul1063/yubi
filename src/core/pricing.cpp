@@ -153,7 +153,7 @@ bool build(const BondSpec& spec, const Date& settlement, Built& out, std::string
         if (amount == 0.0) continue;
 
         const double t = cumulative_time;
-        if (!(t > 0.0) || !std::isfinite(t)) {
+        if (!(t >= 0.0) || !std::isfinite(t)) {
             error = "invalid discounting time";
             return false;
         }
