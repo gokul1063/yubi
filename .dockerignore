@@ -1,0 +1,22 @@
+# Build and VCS noise
+.git
+.gitignore
+build/
+*.o
+*.a
+*.so
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.hypothesis/
+venv/
+.venv/
+
+# Docs and local-only material not needed inside the image
+docs/
+README.md
+SUBMISSION.md
+bench/
+src/ui/
