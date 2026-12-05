@@ -1,0 +1,20 @@
+{"id":"syn-000000","issue":"2013-06-17","maturity":"2030-06-17","settlement":"2026-12-10","coupon":0.074578,"frequency":1,"face":100.0,"daycount":"ACT/365F","bdc":"PRECEDING","eom":false,"yield":0.07765}
+{"id":"syn-000001","issue":"2019-10-15","maturity":"2027-10-15","settlement":"2020-09-10","coupon":0.013288,"frequency":1,"face":100.0,"daycount":"ACT/ACT ISDA","bdc":"UNADJUSTED","eom":false,"yield":0.120362}
+{"id":"syn-000002","issue":"2017-04-13","maturity":"2026-04-13","settlement":"2021-07-05","coupon":0.119959,"frequency":4,"face":100.0,"daycount":"30/360 US","bdc":"UNADJUSTED","eom":false,"yield":0.004346}
+{"id":"syn-000003","issue":"2016-08-05","maturity":"2035-08-05","settlement":"2032-07-16","coupon":0.044261,"frequency":4,"face":100.0,"daycount":"ACT/360","bdc":"PRECEDING","eom":false,"yield":0.053804}
+{"id":"syn-000004","issue":"2019-02-14","maturity":"2036-02-14","settlement":"2030-11-21","coupon":0.031037,"frequency":12,"face":100.0,"daycount":"30E/360","bdc":"PRECEDING","eom":false,"yield":0.147162}
+{"id":"syn-000005","issue":"2012-10-08","maturity":"2017-10-08","settlement":"2015-09-15","coupon":0.106419,"frequency":1,"face":100.0,"daycount":"ACT/ACT ICMA","bdc":"UNADJUSTED","eom":false,"yield":0.058706}
+{"id":"syn-000006","issue":"2015-02-21","maturity":"2030-02-21","settlement":"2027-05-19","coupon":0.030121,"frequency":12,"face":100.0,"daycount":"ACT/ACT ICMA","bdc":"UNADJUSTED","eom":false,"yield":0.03922}
+{"id":"syn-000007","issue":"2020-12-16","maturity":"2033-12-16","settlement":"2027-07-26","coupon":0.099821,"frequency":12,"face":100.0,"daycount":"ACT/365F","bdc":"UNADJUSTED","eom":false,"yield":0.094903}
+{"id":"syn-000008","issue":"2019-09-16","maturity":"2031-09-16","settlement":"2030-08-07","coupon":0.055999,"frequency":2,"face":100.0,"daycount":"30/360 US","bdc":"PRECEDING","eom":false,"yield":0.079254}
+{"id":"syn-000009","issue":"2016-06-15","maturity":"2020-06-15","settlement":"2019-05-07","coupon":0.03106,"frequency":12,"face":100.0,"daycount":"ACT/ACT ICMA","bdc":"UNADJUSTED","eom":false,"yield":0.12479}
+{"id":"syn-000010","issue":"2013-11-09","maturity":"2029-11-09","settlement":"2018-03-23","coupon":0.089706,"frequency":4,"face":100.0,"daycount":"ACT/360","bdc":"PRECEDING","eom":false,"yield":0.136637}
+{"id":"syn-000011","issue":"2019-10-18","maturity":"2022-10-18","settlement":"2020-06-22","coupon":0.074529,"frequency":2,"face":100.0,"daycount":"ACT/365F","bdc":"MODIFIED_FOLLOWING","eom":false,"yield":0.091665}
+{"id":"syn-000012","issue":"2017-11-19","maturity":"2036-11-19","settlement":"2034-01-17","coupon":0.112502,"frequency":12,"face":100.0,"daycount":"ACT/ACT ICMA","bdc":"UNADJUSTED","eom":false,"yield":0.010995}
+{"id":"syn-000013","issue":"2020-05-03","maturity":"2034-05-03","settlement":"2033-06-27","coupon":0.036721,"frequency":2,"face":100.0,"daycount":"ACT/365F","bdc":"PRECEDING","eom":false,"yield":0.013766}
+{"id":"syn-000014","issue":"2018-01-04","maturity":"2031-01-04","settlement":"2025-10-17","coupon":0.077553,"frequency":1,"face":100.0,"daycount":"ACT/360","bdc":"UNADJUSTED","eom":false,"yield":0.066164}
+{"id":"syn-000015","issue":"2019-06-04","maturity":"2035-06-04","settlement":"2033-04-19","coupon":0.096593,"frequency":12,"face":100.0,"daycount":"ACT/ACT ISDA","bdc":"FOLLOWING","eom":false,"yield":0.023118}
+{"id":"syn-000016","issue":"2019-10-08","maturity":"2022-10-08","settlement":"2020-11-12","coupon":0.077668,"frequency":12,"face":100.0,"daycount":"ACT/360","bdc":"FOLLOWING","eom":false,"yield":0.077163}
+{"id":"syn-000017","issue":"2019-11-07","maturity":"2035-11-07","settlement":"2034-05-02","coupon":0.063592,"frequency":1,"face":100.0,"daycount":"ACT/365F","bdc":"FOLLOWING","eom":false,"yield":0.1251}
+{"id":"syn-000018","issue":"2018-09-14","maturity":"2021-09-14","settlement":"2019-10-03","coupon":0.041288,"frequency":12,"face":100.0,"daycount":"30/360 US","bdc":"MODIFIED_FOLLOWING","eom":false,"yield":0.149879}
+{"id":"syn-000019","issue":"2016-08-06","maturity":"2027-08-06","settlement":"2017-12-11","coupon":0.06327,"frequency":12,"face":100.0,"daycount":"30E/360","bdc":"MODIFIED_FOLLOWING","eom":false,"yield":0.125659}
