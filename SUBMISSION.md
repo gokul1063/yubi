@@ -18,7 +18,8 @@ make run
 
 This builds a digest-pinned multi-stage image, runs the full pytest suite as an
 image-build gate, then prices the bundled sample and runs the fast suite. The
-measured cold build plus run was 32 seconds against a 180-second target. The
+measured cold-cache build plus run from a fresh clone was 43 seconds against a
+180-second target. The
 container is non-root and needs no network at run time. Locally, `make build`
 produces `build/bondprice`; tests use a venv with `requirements.txt`.
 
@@ -51,7 +52,7 @@ produces `build/bondprice`; tests use a venv with `requirements.txt`.
 - Zero-discount-time regression: engine 79.1691450818374 versus QuantLib
   79.16914508183748.
 - ASan/UBSan fast suite: 64 passed.
-- Docker cold build 29 seconds plus container run 3 seconds, 32 seconds total.
+- Docker cold-cache build plus container run from a fresh clone: 43 seconds.
 - Benchmark over 100,000 seeded bonds: 40,811 bonds/s on one thread with p50
   4.20 us and p99 38.58 us; 53,750 bonds/s on four threads; peak RSS 521 MB;
   2.7x single-thread speedup over a QuantLib dirty-price baseline.

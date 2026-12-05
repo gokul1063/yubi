@@ -14,7 +14,7 @@ make run
 This builds the image (`docker build -t bondengine .`), runs the full test suite
 during the image build (a failing test fails the build), then runs the container:
 it prices the bundled sample, prints a summary, and runs the fast test suite.
-Measured cold build plus run on the reference machine: about 32 seconds.
+Measured cold-cache build plus run from a fresh clone: about 43 seconds.
 
 The image is pinned by tag and digest, builds in a `gcc:13.3.0-bookworm` stage,
 and runs as a non-root user. The run needs no network.

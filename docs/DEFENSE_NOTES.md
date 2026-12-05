@@ -106,8 +106,8 @@ batches, and only a local convenience web UI. These are stated in
 
 ## How was the build verified?
 
-`make run` builds the image cold in about 29 seconds and runs the container in
-about 3 seconds. The image build runs the full pytest suite and fails the build
-on any test failure. The runtime runs the fast suite and prices the sample. The
-official cold-cache build was run with `docker build --no-cache`; the measured
-total was 32 seconds, under the 180-second target.
+A fresh clone with the Docker build cache cleared runs `make run` in about 43
+seconds end to end: image build plus container run. The image build runs the full
+pytest suite and fails the build on any test failure. The runtime runs the fast
+suite and prices the sample. Rebuilding just the image layers with base images
+already present took 32 seconds. Both are under the 180-second target.

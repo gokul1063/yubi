@@ -100,7 +100,9 @@ Commit: `9087bbf`.
   kept two weeks clear of redemption; JSONL and CSV output.
 - Docker: multi-stage build in `gcc:13.3.0-bookworm`, full test gate in a
   `python:3.12-slim-bookworm` stage, non-root runtime, both images pinned by tag
-  and digest. Cold build plus run measured at 32 seconds.
+  and digest. Cold-cache build plus run from a fresh clone measured at 43
+  seconds (32 seconds when only the image layers are rebuilt with base images
+  already present).
 - QuantLib 1.38 was initially pinned because a platform-filtered wheel search
   missed newer wheels. Installing 1.44 in a 3.12 container proved its
   `cp39-abi3` manylinux_2_28 wheel works and matches the engine, while 1.38
